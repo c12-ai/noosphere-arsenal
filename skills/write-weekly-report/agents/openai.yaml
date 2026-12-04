@@ -1,0 +1,4 @@
+interface:
+  display_name: "Weekly Report Writer"
+  short_description: "Turn work evidence into clear weekly reports"
+  default_prompt: "Use $write-weekly-report to draft this week’s report from my notes and messages."

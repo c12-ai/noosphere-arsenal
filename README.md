@@ -20,6 +20,10 @@ A shared arsenal of reusable agent skills, protocols, and workflows.
 - `generate-interview-result`: Prepare a structured interview or an evidence-based hiring decision from a resume, JD, and interview evidence, then safely copy, fill, and verify the Feishu document for HR.
 - `test-lcms`: Run the BIC TLC → CC → Analyze LCMS scenario through the real Portal with CDP and Phoenix evidence — reset lab demo and agent test per attempt, drive parameters and dispatch, and verify Analyze execution through to every expected vial report.
 - `demo-video`: Make a short product demo video (zooms, callouts, captions, optional local AI voice-over, MP4) with OpenScreen's MCP tools — plan, demo-ready then freeze, record, edit, export, verify. For every role, not only developers.
+- `write-weekly-report`: Draft, revise, and publish evidence-based weekly reports for any audience or destination, from full-period Feishu messages and linked delivery evidence, with audience-specific structure and safe publication rules.
+- `bic-bench-sync`: Bring the local BIC bench (iChor Dev Container) to the latest code in one safe procedure — fast-forward clean repos, `ichor setup` and migrate inside the container, restart only stale services, then verify and print a version table.
+- `c12-package-install`: Install or upgrade a private `@c12-ai/*` package locally or inside the Argo Dev Container with a temporary GitHub Packages token and the right release line (iChor 0.5.x = dist-tag `ichor`, Argo 0.6.x+ = `latest`).
+- `gcp-ci-runner-ops`: Inspect and clean up the GCP self-hosted GitHub Actions runners (bic-gcp-*) — rootless-Docker inspection, leaked job networks, address-pool exhaustion, and testcontainers reachability fixes.
 
 ## Install
 
