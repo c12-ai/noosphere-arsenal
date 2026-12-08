@@ -21,7 +21,7 @@ Treat audience, reporting period, sources, language, destination, and formatting
 
 - Determine the reporting period, author or owner, audience, destination, and required format.
 - Inspect existing documents or templates before drafting. Follow their week naming, author sections, heading levels, and tone.
-- For Drake's Feishu weekly report, read [the established destination](references/drake-feishu-destination.md) before choosing where to publish. Update its current reporting-week and author section instead of creating a standalone document, unless Drake explicitly requests a separate artifact.
+- For Drake's recurring weekly report, read [his reporting conventions and Feishu destination](references/drake-feishu-destination.md) before drafting, including for a draft that stays local. When authorized to publish, update the current reporting-week and author section unless Drake requests a separate document.
 - Resolve discoverable facts directly. Ask only when a missing choice would materially change the report.
 - For relative periods, calculate the correct date or ISO week from the current date and timezone.
 - Reconcile the period with the latest user wording and existing report. A report written this week may summarize the previous completed week; do not silently substitute Monday-to-today.
@@ -36,6 +36,7 @@ Treat audience, reporting period, sources, language, destination, and formatting
 - Filter by the correct author, project, or workspace when possible.
 - Group evidence by objective or workstream, not chronology.
 - Track status accurately: completed, in progress, decided, blocked, or planned. Do not turn activity into completion without evidence.
+- When revising a status or preparing to publish, recheck the latest evidence for any affected open item. Report the exact stage of a pilot separately from the broader workstream: criteria defined, run started, or accepted. Use a run record or an explicit update about the pilot. If its start is unverified, state the acceptance criteria without assigning it a start state. Date material updates outside the reporting period.
 - Preserve concrete metrics, decisions, collaborators, document links, and material risks.
 - Capture why each major task was initiated, who identified the need, and what judgment or action they contributed. Use the user's explanation, messages, or task records as evidence; if the rationale is missing and materially affects the report, ask rather than inventing it.
 
@@ -65,7 +66,8 @@ Keep details that explain real scope. Remove repeated status, incidental process
 
 - Use short, factual headings such as `BI-0808`, `Platform reliability`, or `Product collaboration`.
 - Avoid evaluative headings such as `Continues to converge`, `Focuses on the shared objective`, or other abstract summaries.
-- For major work, connect **reason for starting → proactive contribution → current progress** in a concise paragraph or bullet. Name the concrete user problem or opportunity, the author's or team's evidenced decision/action, and the result or remaining work. This makes initiative visible without self-praise or a generic value statement.
+- Lead with what changed. Include the reason for a decision when it helps the reader understand the outcome or next step. Attribute the action to the person or group that took it. Use team strategy and reference documents as context and credit their authors only when the evidence supports it.
+- Use familiar platform names and roles without reintroducing them. Keep a caveat only if it affects the reader's understanding of the result, readiness, or next action. Describe the verified scope directly instead of rebutting a claim the draft never makes.
 - Separate intended benefit from achieved results. Use “aims to” or “provides a basis for” for unverified effects; a prototype, API test, or completed implementation does not prove production impact.
 - Keep factual work-object headings. When asked to simplify, preserve the reason and meaningful progress while removing incidental technical detail; do not replace concrete work with broad promises such as “make the team independent.”
 - Prefer one information-rich bullet over several tiny bullets.
@@ -76,7 +78,7 @@ Keep details that explain real scope. Remove repeated status, incidental process
 
 ### 6. Publish safely
 
-- When review-before-publication is requested, show the draft in chat and wait for approval; publish the approved scope after approval without asking again.
+- When review-before-publication is requested, show the draft in chat and wait for approval. Publish the approved draft without asking again. If fresh evidence changes a material claim, show the revision and get approval for that claim before publishing.
 - Re-read the latest target section immediately before editing because collaborative documents can change concurrently.
 - Edit only the requested week and author section. Preserve other authors, resources, links, and formatting.
 - Prefer precise section or block edits over whole-document replacement.
@@ -109,6 +111,7 @@ Before publishing, check:
 
 - **Hierarchy:** Is every subsection a major work object rather than a small task?
 - **Evidence:** Can every completion, metric, decision, and risk be traced to a source?
+- **Freshness and scope:** Have any cited states changed? Does evidence of start or acceptance name the exact work item being reported?
 - **Rationale and initiative:** Can the reader see why each major task exists, what the author/team proactively contributed, and what actually advanced? Are intended benefits clearly distinct from demonstrated outcomes?
 - **Coverage:** Were the established message sources searched for the complete agreed period, linked deliverables inspected, and source gaps disclosed?
 - **Signal:** Does each detail help the reader understand scope, outcome, or next action?
