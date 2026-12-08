@@ -1,4 +1,14 @@
-# Drake's Feishu weekly-report destination
+# Drake's weekly-report conventions and Feishu destination
+
+## Editorial conventions
+
+Confirmed in the Week 50 revision on 2026-12-08:
+
+1. **AI-Native first.** Report changes in the workflow from requirements to accepted software. Name what Drake actually delivered, such as a share he gave, scripts he added, or an acceptance mechanism he introduced. Keep small fixes with their workstream. When relevant, describe how the acceptance pack concentrates human verification during implementation.
+2. **Argo second.** Report progress on the shared foundation, changes to the implementation or acceptance state, and the next meaningful milestone. Call Drake's immediate delivery group 小组. Use 团队 when the wider APEX team is the actor. Use the [APEX team knowledge base](https://carbon12.feishu.cn/wiki/SAndwckr7iPPDPkJopGcgljTnEh) as scope context and follow the latest project evidence.
+3. **Project delivery third.** Show Cytiva PD/RL, BIC PRF (Purification), and DMPK as separate delivery lines when they have material updates. State the foundation each project uses today and any evidenced migration plan. At the Week 50 baseline, Cytiva planned to use Argo, BIC PRF ran on iChor with a later Argo migration planned, and DMPK used a direct robot integration. Recheck these states before reuse.
+
+## Destination and format
 
 Confirmed by Drake on 2026-10-20:
 
