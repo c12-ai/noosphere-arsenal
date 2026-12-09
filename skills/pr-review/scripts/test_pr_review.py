@@ -116,3 +116,14 @@ def test_claim_is_once_per_sha(tmp_path, monkeypatch):
     assert run("record", "c12-ai/x#1", "--sha", "aaa", "--tier", "T1", "--verdict", "skipped") == 0
     assert run("claim", "c12-ai/x#1", "aaa") == 0           # skipped can be taken again
     assert run("claim", "c12-ai/x#1", "bbb") == 0           # new head
+
+
+def test_dry_run_writes_nothing(tmp_path):
+    def run(*a):
+        return subprocess.run([sys.executable, pr_review.__file__, *a], cwd=tmp_path,
+                              capture_output=True, text=True)
+
+    assert run("claim", "c12-ai/x#1", "aaa", "--dry-run").returncode == 0
+    out = run("record", "c12-ai/x#1", "--sha", "aaa", "--tier", "T1", "--verdict", "approved", "--dry-run")
+    assert out.returncode == 0 and "would write" in out.stdout
+    assert not (tmp_path / "state").exists()

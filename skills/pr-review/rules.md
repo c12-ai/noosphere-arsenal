@@ -13,7 +13,7 @@ Tier and routing (which files make a PR T0, T1 or T2, and which bot owns a repo)
 
 ### R1 A delivery PR carries an acceptance pack (验收包)
 
-- **Applies to:** T1 and T2 PRs in a product repo (owner bot Argophonic or iChory), except PRs labelled `version:none`.
+- **Applies to:** T1 and T2 PRs in a product repo (owner bot Argophonic or iChory), except PRs labelled `version:none` and PRs by a bot author (`bot_author` true, for example `app/dependabot`): a bot cannot add a pack or a label.
 - **Check:**
   1. The first line of the PR body is `验收包:` or `验收包：` followed by a bare or Markdown link. The link is a commit permalink (`/blob/<40-char sha>/…/research/acceptance/README.md`), not a branch link. Read it with `gh api repos/<owner>/<repo>/contents/<path>?ref=<sha>` (the pack often lives in the meta repo).
   2. The pack header names a tier. Full is required when the PR merges to `main`, is a release, changes field behaviour, or changes architecture, SOP or CI. Light is allowed only for a small internal change to a dev branch.
