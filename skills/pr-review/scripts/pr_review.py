@@ -4,6 +4,7 @@
   pr_review.py classify <owner/repo#N | PR URL>         print PR facts, tier, reasons and owner bot as JSON
   pr_review.py claim <owner/repo#N> <sha>               exit 0 and mark in_progress if nobody handled this SHA, else exit 1
   pr_review.py record <owner/repo#N> --sha S --tier T --verdict V
+  claim and record take --dry-run: print what they would write and write nothing.
 
 Tier and routing rules live in tiers.toml next to this folder. Patterns use fnmatch:
 `*` also crosses `/`, so `*.md` matches every Markdown file in the repo.
@@ -106,9 +107,13 @@ def cmd_classify(args, cfg):
     if len(files) < pr["changedFiles"]:
         tier, reasons = "T2", reasons + [f"file list incomplete: {len(files)} of {pr['changedFiles']}"]
     head = pr["headRefOid"]
+    author = pr.get("author") or {}
     print(json.dumps({
         "repo": repo, "pr": number, "title": pr["title"],
-        "author": (pr.get("author") or {}).get("login", ""),
+        "author": author.get("login", ""),
+        # Dependabot and other apps cannot act on review comments (R1 exempts them; no re-review wait).
+        "bot_author": bool(author.get("is_bot")) or author.get("login", "").startswith("app/")
+                      or author.get("login", "").endswith("[bot]"),
         "state": pr["state"], "draft": pr["isDraft"], "base": pr["baseRefName"], "head_sha": head,
         "labels": labels, "changed_files": pr["changedFiles"],
         "review_requested_from": [r.get("login") or r.get("slug") or r.get("name") for r in pr["reviewRequests"]],
@@ -122,8 +127,14 @@ def cmd_classify(args, cfg):
 
 
 @contextlib.contextmanager
-def locked_state():
-    """Read-modify-write the state file under an exclusive lock; the write is atomic."""
+def locked_state(dry_run=False):
+    """Read-modify-write the state file under an exclusive lock; the write is atomic.
+    With dry_run, print the new state instead of writing anything."""
+    if dry_run:
+        state = json.loads(STATE.read_text()) if STATE.exists() else {}
+        yield state
+        print("dry run, would write:", json.dumps(state, indent=1))
+        return
     STATE.parent.mkdir(exist_ok=True)
     with open(STATE.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -142,7 +153,7 @@ def entry(sha, tier, verdict):
 
 def cmd_claim(args, _cfg):
     repo, number = parse_ref(args.pr)
-    with locked_state() as state:
+    with locked_state(args.dry_run) as state:
         old = state.get(f"{repo}#{number}")
         if old and old["sha"] == args.sha and old["verdict"] in DONE:
             sys.exit(1)
@@ -151,7 +162,7 @@ def cmd_claim(args, _cfg):
 
 def cmd_record(args, _cfg):
     repo, number = parse_ref(args.pr)
-    with locked_state() as state:
+    with locked_state(args.dry_run) as state:
         state[f"{repo}#{number}"] = entry(args.sha, args.tier, args.verdict)
 
 
@@ -162,9 +173,11 @@ def main():
     c = sub.add_parser("claim")
     c.add_argument("pr")
     c.add_argument("sha")
+    c.add_argument("--dry-run", action="store_true", help="check and print; write nothing")
     r = sub.add_parser("record")
     r.add_argument("pr")
     r.add_argument("--sha", required=True)
+    r.add_argument("--dry-run", action="store_true", help="print; write nothing")
     r.add_argument("--tier", required=True, choices=["T0", "T1", "T2"])
     r.add_argument("--verdict", required=True,
                    choices=["approved", "changes_requested", "waiting_for_drake", "forwarded", "skipped", "failed"])
