@@ -24,6 +24,7 @@ A shared arsenal of reusable agent skills, protocols, and workflows.
 - `bic-bench-sync`: Bring the local BIC bench (iChor Dev Container) to the latest code in one safe procedure — fast-forward clean repos, `ichor setup` and migrate inside the container, restart only stale services, then verify and print a version table.
 - `c12-package-install`: Install or upgrade a private `@c12-ai/*` package locally or inside the Argo Dev Container with a temporary GitHub Packages token and the right release line (iChor 0.5.x = dist-tag `ichor`, Argo 0.6.x+ = `latest`).
 - `gcp-ci-runner-ops`: Inspect and clean up the GCP self-hosted GitHub Actions runners (bic-gcp-*) — rootless-Docker inspection, leaked job networks, address-pool exhaustion, and testcontainers reachability fixes.
+- `pr-review`: Review a PR that requests Drake's review as his bot — route to the owning bot, tier it (T0 / T1 / T2), check Drake's rule set, verify findings, then post one final GitHub review (approve or request changes).
 
 ## Install
 
