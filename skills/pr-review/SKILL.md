@@ -111,6 +111,7 @@ gh api repos/owner/repo/pulls/N/reviews -f commit_id=<head_sha> -f event=APPROVE
 1. `pr_review.py record owner/repo#N --sha <head_sha> --tier <tier> --verdict approved|changes_requested|waiting_for_drake|skipped|failed`.
 2. Delete `work/<repo>-<N>-<short>-*`. Stop any worker still running for this PR with `orca orchestration worker-stop --dispatch <id>`.
 3. Report in the chat, at most 5 lines: PR link and author · tier and why · verdict and what was posted (or the draft, for T2) · reviewers that ran, and any fallback · findings kept and dropped.
+   If the PR still cannot merge after an approve (`gh pr view N -R owner/repo --json mergeStateStatus,statusCheckRollup` shows `BLOCKED` or a failing check), add one line: what blocks it and who must act (for example, a Dependabot PR needs a human to add `version:none`).
 
 ## Standing automation (one per bot)
 
