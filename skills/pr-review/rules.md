@@ -23,6 +23,18 @@ Tier and routing (which files make a PR T0, T1 or T2, and which bot owns a repo)
 
 ---
 
+### R2 A PR title follows the team naming convention
+
+- **Applies to:** All PRs in product and meta repos (owner bot `Argophonic` or `iChory`), except PRs by a bot author (`bot_author` true, for example `app/dependabot` or `app/github-actions`).
+- **Check:**
+  1. If the PR delivers a task-graph node, the title uses `[<Node-ID>] <type>(<scope>): <summary>`. The legacy form `<Node-ID>: <summary>` also qualifies. Use the full Node-ID, including any suffix such as the `a` in `AS-5a`. The Node-ID must appear at the start of the title, before `type(scope):`.
+  2. For other PRs, the title uses Conventional Commits `<type>(<scope>): <summary>`. The type is one of `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `ci`, or `chore`. The scope names the affected module.
+  3. A bare issue reference such as `Gateway issue #22` or `Fix #108` does not qualify as a title. Omit personal Orca item, event, and session IDs (for example, `(item 66)` or `(e2577)`) and local worktree names.
+- **Source:** `BIC-argo-meta/plan/README.md` ("Link your work to a node") and the team `raise-pr` SOP (Drake, 2026-12-10).
+- **Severity:** must for bare issue references, a Node-ID placed after `type(scope):` on a node PR, or personal Orca IDs in the title. Other misses are suggestions.
+
+---
+
 ### Rn Template
 
 - **Applies to:** tiers, repos or PR kinds.
