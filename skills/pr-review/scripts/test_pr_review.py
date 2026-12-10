@@ -115,6 +115,9 @@ def test_claim_is_once_per_sha(tmp_path, monkeypatch):
     assert run("claim", "C12-AI/x#1", "aaa") == 1          # same PR, other case
     assert run("record", "c12-ai/x#1", "--sha", "aaa", "--tier", "T1", "--verdict", "skipped") == 0
     assert run("claim", "c12-ai/x#1", "aaa") == 0           # skipped can be taken again
+    assert run("claim", "c12-ai/x#1", "aaa") == 1           # claimed again: in progress
+    assert run("record", "c12-ai/x#1", "--sha", "aaa", "--tier", "T1", "--verdict", "failed") == 0
+    assert run("claim", "c12-ai/x#1", "aaa") == 0           # failed frees the head for a retry
     assert run("claim", "c12-ai/x#1", "bbb") == 0           # new head
 
 
