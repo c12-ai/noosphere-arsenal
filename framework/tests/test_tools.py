@@ -102,5 +102,49 @@ class ToolSmokeTests(unittest.TestCase):
             )
 
 
+class HandoffCheckTests(unittest.TestCase):
+    def test_handoff_binding_and_authority_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            saved = root / "saved.json"
+            current = root / "current.json"
+            binding = {
+                "task_id": "node-1",
+                "graph_revision": "graph-7",
+                "worktree": "/work/project",
+                "authority": [
+                    {"source": "approval-1", "revision": "active"},
+                    {"source": "policy", "revision": "42"},
+                ],
+            }
+            saved.write_text(json.dumps(binding), encoding="utf-8")
+            binding["authority"].reverse()
+            current.write_text(json.dumps(binding), encoding="utf-8")
+            self.assertEqual(cli("handoff_check.py", saved, current).returncode, 0)
+            for field, changed in (
+                ("task_id", "node-2"),
+                ("graph_revision", "graph-8"),
+                ("worktree", "/work/other"),
+                ("authority", [{"source": "policy", "revision": "43"}]),
+            ):
+                altered = dict(binding, **{field: changed})
+                current.write_text(json.dumps(altered), encoding="utf-8")
+                result = cli("handoff_check.py", saved, current)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(field, result.stderr)
+            current.write_text('{"task_id":"a","task_id":"b"}', encoding="utf-8")
+            self.assertEqual(cli("handoff_check.py", saved, current).returncode, 2)
+            empty = dict(binding, authority=[])
+            saved.write_text(json.dumps(empty), encoding="utf-8")
+            current.write_text(json.dumps(empty), encoding="utf-8")
+            result = cli("handoff_check.py", saved, current)
+            self.assertEqual(result.returncode, 3, result.stderr)
+            self.assertIn("no authority sources", result.stderr)
+            self.assertEqual(cli("handoff_check.py", saved, saved).returncode, 2)
+            binding["authority"].append(binding["authority"][0])
+            current.write_text(json.dumps(binding), encoding="utf-8")
+            self.assertEqual(cli("handoff_check.py", saved, current).returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
