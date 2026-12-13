@@ -1,0 +1,6 @@
+config.toml
+config.*.toml
+.env
+.env.*
+__pycache__/
+.ruff_cache/
