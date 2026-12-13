@@ -83,3 +83,7 @@ Inventory shows possible sources, not measured token use. Treat output as privat
 Use [continuity](core/continuity.md) for long tasks, [checkpoints](core/checkpoint.md)
 for private recovery, and [maintenance](core/maintenance.md) for stale rules.
 Trellis and TeamAI are optional. No provider account or team service is required.
+
+For projects with a task graph and an ontology, the optional [context package and
+comparison protocol](context-comparison.md) describes how to select traceable
+context and evaluate it. It does not change the installer or load context by default.
