@@ -1,4 +1,4 @@
-# Context framework v0.1
+# Context framework v0.2
 
 Choose the smallest setup that fits your work. For a single skill, use the
 [existing installer](../README.md#install). The framework is optional. Installing
@@ -87,3 +87,38 @@ Trellis and TeamAI are optional. No provider account or team service is required
 For projects with a task graph and an ontology, the optional [context package and
 comparison protocol](context-comparison.md) describes how to select traceable
 context and evaluate it. It does not change the installer or load context by default.
+
+## Check a handoff binding
+
+Before resuming a task, compare the binding saved at handoff with a freshly
+collected binding from the authoritative task and approval sources:
+
+```sh
+python3 framework/tools/handoff_check.py saved.json current.json
+```
+
+Both private JSON files use this shape. Replace every value with the actual task
+and source identifiers. An empty `authority` list means no authority sources were
+recorded and returns exit 3 on a match; it is not evidence that no permissions
+are required. Use an exact graph digest for `graph_revision` and versioned grant
+references for `authority`.
+
+```json
+{
+  "task_id": "node-1",
+  "graph_revision": "graph-7",
+  "worktree": "/absolute/path/to/worktree",
+  "authority": [{"source": "approval-1", "revision": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}]
+}
+```
+
+A changed task, graph revision, worktree or authority source/revision returns exit
+1. Invalid input or the same file used twice returns exit 2. Source order does not matter; each authority source must be unique. All nonzero
+exit codes block resumption until reconciled. Collect revocations
+and current restrictions as part of the fresh authority record. A match only
+compares caller-supplied claims: it does not fetch sources, verify identities,
+establish access, validate an approval's scope or grant permission. Check those
+against the live sources before acting. Mutable labels and stale copies can match even
+when the underlying sources changed; use immutable revisions and refresh independently.
+The worktree field compares path strings only; check the actual branch, commit and
+dirty state separately. Keep the files private and exclude secrets.
