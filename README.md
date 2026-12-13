@@ -2,6 +2,12 @@
 
 A shared arsenal of reusable agent skills, protocols, and workflows.
 
+## Context framework
+
+Use the optional [four-layer framework](framework/README.md) to share instructions
+across clients. Start with the [configuration example](framework/config.toml.example).
+Keep personal settings outside Git. [Install individual skills](#install) independently.
+
 ## Skills
 
 - `worklog`: Record research, completed work, or requested to-dos in an Obsidian weekly note through the Obsidian CLI.

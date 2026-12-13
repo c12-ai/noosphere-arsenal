@@ -1,0 +1,21 @@
+# Copy outside Git with "python3 framework/manage.py init".
+# Never put credentials here. Paths are absolute or start with ~/.
+[profile]
+# Select only the clients you use. Start with one if unsure.
+clients = ["claude-code", "codex", "gemini"]
+# Optional local Markdown files. Leave empty to use the bundled defaults.
+standards = ""       # L1 replaces the starter template
+extra_rules = ""     # L2 additions, e.g. communication preferences
+# Optional references. Only paths enter the generated instructions.
+routing = ""         # private model, effort and role policy
+procedures = ""      # private task-to-skill index
+# Existing installation? Supply its shared L2 path to audit links in place.
+# This switches to read-only adoption. No managed install until cleared.
+existing_entry = ""
+
+[budget]
+# Advisory percentages of usable context. Adjust after measuring real tasks.
+initial_target = 5
+initial_review = 10
+checkpoint = 70
+hold = 85
