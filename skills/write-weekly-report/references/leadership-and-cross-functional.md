@@ -28,6 +28,12 @@ For each major work object, select only the fields that carry signal:
 
 Do not add every field to every section. Omit empty or immaterial fields.
 
+## Show the lead's judgment
+
+For the most consequential change, connect the observation to the decision it prompted. Explain what the lead prioritized, deferred or redirected, who acted, and what result will test that choice. Attribute only decisions supported by the record. Keep implementation details, version histories and ticket lists in linked evidence unless they change a delivery decision.
+
+For a platform supporting customer projects, connect the trial result to the next delivery. Identify what can be reused, what still requires integration, and what the group can prepare in parallel. Report project-specific work and dependencies once.
+
 ## Make status decision-ready
 
 Use a stable vocabulary tied to milestone confidence:
@@ -39,6 +45,8 @@ Use a stable vocabulary tied to milestone confidence:
 
 When status is not on track, state the cause, likely impact, mitigation, accountable owner, and specific ask or decision date. Surface uncertainty early; do not hide it behind optimistic language or an invented completion percentage.
 
+For a missed milestone, name the affected commitment and remaining acceptance conditions. If a new delivery date is uncertain, give the next reassessment date or observable checkpoint, the evidence needed, and what scope or trade-off can be decided then. Distinguish a proposed review date from an agreed delivery date. Never invent a commitment.
+
 ## Report outcomes and metrics carefully
 
 - Prefer the benefit or change experienced by users, the business, or the service over the number of features or tickets completed.
@@ -46,6 +54,7 @@ When status is not on track, state the cause, likely impact, mitigation, account
 - Use only a few metrics that are connected to the objective and understandable in context. Show actual versus plan, target, or the same system's prior baseline when that comparison is meaningful.
 - For engineering delivery, balance throughput with stability or quality. Do not optimize or judge a team on a single metric, and do not compare unlike services or teams without context.
 - For reliability work, connect technical indicators to user experience or business objectives and explain the trade-off being managed.
+- For an automation trial, pair throughput with quality and cost. State what the evidence supports, what limits broader use, and what comparison will guide the next decision. Keep completed tasks separate from accepted workflows. Index size alone cannot establish savings in tokens, time or human effort.
 
 ## Express cross-functional work as a contract
 
