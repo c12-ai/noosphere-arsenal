@@ -77,9 +77,7 @@ def read(pool):
             exe = os.environ.get("ORCA_CLI_COMMAND") or (
                 "orca" if sys.platform == "darwin" else "orca-ide"
             )
-            payload = json.loads(
-                run(exe, "account", "list", "--environment", "local", "--json")
-            )
+            payload = json.loads(run(exe, "account", "list", "--json"))
             return codex(payload, time.time())
         except (
             OSError,

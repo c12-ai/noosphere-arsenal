@@ -345,7 +345,7 @@ def run(base, selected, sources, links, full):
 
     def check(key, status, detail):
         report["checks"][key] = [status, detail]
-        print(key, status, detail, flush=True)
+        print(f"{key} {status} {detail}", flush=True)
 
     def safe(fn, *args):
         try:
