@@ -1,4 +1,4 @@
-# Context framework v0.2
+# Context framework v0.3
 
 Choose the smallest setup that fits your work. For a single skill, use the
 [existing installer](../README.md#install). The framework is optional. Installing
@@ -17,7 +17,7 @@ python3 framework/manage.py install
 python3 framework/manage.py doctor
 ```
 
-Only [config.toml.example](config.toml.example) belongs in Git. Init creates a new
+Keep your profile outside Git. See [config.toml.example](config.toml.example). Init creates a new
 private file (0600 in a 0700 directory) and refuses to overwrite it. Select the
 clients you use. Empty paths use the provided defaults. Use trusted Markdown only.
 Keep secrets out of all fields. Instructions and the local paths they reference
@@ -28,11 +28,12 @@ can enter model context. Never publish local diagnostics without reviewing them.
 | L1 judgment | Local `standards` or [starter](core/STANDARDS.template.md) | Startup |
 | L2 execution | [Shared rules](core/AGENTS.md) plus optional `extra_rules` | Startup |
 | L3 discovery | Private `procedures` index, project and skill entry points | Task selection |
-| L4 detail | Private `routing`, role brief, relevant skill, spec or handoff | When needed |
+| L4 detail | [Agent Policy](policy/README.md), optional private routing, role brief, relevant skill, spec or handoff | When needed |
 
 The installer renders L1 and the shared instructions into one private file,
 `~/.config/noosphere-arsenal/AGENTS.md`. References to procedures and routing
-stay short. Point routing at the policy that selects roles, models and effort.
+stay short. The bundled policy selects child roles, models and effort. Use the
+optional routing reference for additional local instructions.
 A software factory can supply its own role and project rules at dispatch. Leave
 team-owned procedures with their owner. Do not copy them into this checkout.
 
@@ -50,6 +51,27 @@ For an existing shared file, set `existing_entry` and run only `doctor` and
 configured sources exist. It also recognizes a split Gemini setup where GEMINI.md
 points to standards and AGENTS.md points to the shared rules. In this read-only
 mode the owner maintains the content. Changing a path does not rewrite live rules.
+
+## Agent Policy
+
+The [core policy](policy/README.md) runs from this checkout. No separate
+skill or private picker is required. Leave the main session model to the user.
+Use the child picker only for delegated work. These examples never launch a
+worker. Quota checks can contact the local account tools.
+
+```sh
+python3 framework/policy/pick.py coordinate
+python3 framework/policy/pick.py backend
+python3 framework/policy/pick.py review --author openai
+```
+
+Check [the starter catalog](policy/defaults.json) against your available
+models and accounts. Add personal overrides in a private policy.json beside
+config.toml. Prior managed installs should run update to include the policy
+instructions. Existing-entry profiles remain read-only. Point their own
+instructions at the picker and keep private rules in their original location.
+An explicit external picker in doctor.toml remains authoritative for diagnostics.
+Remove that key to use the built-in adapter.
 
 ## Updates and removal
 
@@ -136,22 +158,20 @@ For opt-in checks, create a private `~/.config/noosphere-arsenal/doctor.toml`
 
 ```toml
 clients = ["codex", "gemini"]
-greeting = "Hello operator"
-skill = "agent-policy"
-purpose = "choosing roles, models and effort for dispatch"
-picker = "~/.agents/skills/agent-policy/scripts/pick.py"
-workspace = "/absolute/path/to/disposable-orca-project"
+# Only for --full, use a private disposable workspace registered in Orca.
+# workspace = "/absolute/path/to/disposable-orca-project"
 ```
 
-1. Set the expected greeting to your existing global greeting. Choose a skill
-   description that does not contain its name. Select clients already enabled
-   in your main profile. The runtime adapter supports Codex and Antigravity
-   CLI. It requires a local picker supporting coordinate, review, --author
-   and --pin with JSON candidates, version, host and quota_sources. The
-   picker runs Python as the current user. The framework does not install it.
-2. Run `python3 framework/manage.py doctor --live` to spend a model call per
-   eligible client. Each fresh session must return a random project marker,
-   the expected greeting and a skill name. This measures discovery only.
+1. Select clients already enabled in your main profile. Live tests support
+   Codex and Antigravity CLI. Use the built-in picker unless you need a
+   custom executable Python file. An optional absolute `picker` path runs
+   as the current user and must support the Doctor coordinate and review
+   protocol. With an external picker, provide `greeting`, `skill` and
+   `purpose` strings. These three settings also let an existing user-managed
+   profile keep its own skill discovery check with the bundled picker.
+2. Run `python3 framework/manage.py doctor --live` for a fresh session per
+   eligible client. The standard check expects the project marker, global
+   AMF policy marker and child picker filename. It checks discovery only.
    Quota status is separate from eligibility. Unknown or partial quota cannot
    establish remaining capacity.
 3. For `python3 framework/manage.py doctor --full`, use an isolated registered

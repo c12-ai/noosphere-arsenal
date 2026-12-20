@@ -1,12 +1,25 @@
-# Context framework 0.1.0 verification
+# Context framework verification
 
-## Scope and decision
+## Agent Policy 0.3.0
+
+Run `python3 -m unittest discover -s framework/tests -v` with Python 3.11+.
+The policy tests create a temporary home and simulated CLIs with no network
+or existing account state. They cover install, startup instructions, manual
+main selection, host restrictions, quota ceilings, family preference, review
+independence and Doctor integration. They do not prove a real provider is
+available. For that, use [the live checks](README.md#optional-runtime-doctor)
+with your selected clients. Paired evidence checks skip unless explicitly
+configured.
+
+## Historical 0.1.0 checks
+
+### Scope and decision
 
 The optional framework shares a user-owned instruction entry across selected clients.
 The skill catalog and installer remain independent. Only a blank profile example
 ships. Existing custom instructions can be checked without transferring ownership.
 
-## Local evidence
+### Local evidence
 
 - Python 3.13 on macOS, `python3 -m unittest discover -s framework/tests -v` passed
   all nine tests. An independent review repeated the suite with an isolated home.
@@ -18,7 +31,7 @@ ships. Existing custom instructions can be checked without transferring ownershi
   in the guide returned `checkpoint-before-next-stage`.
 - No repository CI workflow or pre-commit configuration existed at the base revision.
 
-## Review and limits
+### Review and limits
 
 Review identified interrupted installs, checkout-relative commands and the scope
 of recovery checks. The installer now publishes a single checksummed file with
