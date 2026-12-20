@@ -150,7 +150,8 @@ else:
         cli = self.home / "orca-ide"
         cli.write_text(
             f"#!{sys.executable}\n"
-            + """import time,json
+            + """import time,json,sys
+assert sys.argv[1:]==["account","list","--json"]
 now=time.time()*1000
 row=dict(provider="codex",status="ok",updatedAt=now,usageMetadata=dict(readingAccount=dict(runtime="host",accountId="private-id")),weekly=dict(usedPercent=70,resetsAt=now+100000))
 print(json.dumps(dict(ok=True,result=dict(codex=dict(activeAccountId="private-id"),rateLimits=dict(codex=row)))))
