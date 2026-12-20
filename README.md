@@ -6,6 +6,7 @@ A shared arsenal of reusable agent skills, protocols, and workflows.
 
 Use the optional [four-layer framework](framework/README.md) to share instructions
 across clients. Start with the [configuration example](framework/config.toml.example).
+The built-in [Agent Policy](framework/policy/README.md) routes delegated work and protects review independence.
 Keep personal settings outside Git. [Install individual skills](#install) independently.
 
 ## Skills

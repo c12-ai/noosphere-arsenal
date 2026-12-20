@@ -19,6 +19,9 @@ from . import orca_probe
 PASS = "pass"
 UNKNOWN = "unverified"
 FAMILIES = {"codex": "openai", "gemini": "google"}
+POLICY_DIR = Path(__file__).resolve().parents[1] / "policy"
+POLICY_MARKER = "AMF-POLICY-V1"
+ROUTING_SCRIPT = "pick.py"
 
 
 def command(args, cwd, timeout=100, data=None):
@@ -214,8 +217,16 @@ def transfer(cwd, source, target, choices):
         )
 
 
+def picker_path(cfg):
+    if "picker" not in cfg:
+        return POLICY_DIR / "doctor_picker.py"
+    if not isinstance(cfg["picker"], str) or not cfg["picker"].strip():
+        raise ValueError("Invalid private picker")
+    return Path(cfg["picker"]).expanduser()
+
+
 def fingerprint(base, links, sources, cfg):
-    picker = Path(cfg["picker"]).expanduser()
+    picker = picker_path(cfg)
     files = [
         base / "doctor.toml",
         base / "config.toml",
@@ -226,10 +237,19 @@ def fingerprint(base, links, sources, cfg):
         Path(orca_probe.__file__),
         Path(__file__).with_name("compact_probe.py"),
     ]
-    files.extend(
-        picker.parent.parent / "references" / name
-        for name in ("roles.md", "models.json", "dispatch-host")
-    )
+    if "picker" in cfg:
+        files.extend(
+            picker.parent.parent / "references" / name
+            for name in ("roles.md", "models.json", "dispatch-host")
+        )
+    else:
+        files.extend(sorted(path for path in POLICY_DIR.glob("*.py") if path != picker))
+        files.extend(
+            [
+                POLICY_DIR / "defaults.json",
+                base / "policy.json",
+            ]
+        )
     files.append(Path.home() / ".gemini/config/rules/gemini-startup.md")
     if cfg.get("workspace"):
         root = Path(cfg["workspace"]).expanduser()
@@ -304,12 +324,19 @@ def run(base, selected, sources, links, full):
         or len(set(clients)) != len(clients)
     ):
         raise ValueError("Select configured Codex or Gemini clients")
-    for k in ("greeting", "skill", "purpose", "picker"):
+    builtin = "picker" not in cfg
+    skill_probe = not builtin or "skill" in cfg or "purpose" in cfg
+    required = ("greeting", "skill", "purpose") if skill_probe else ()
+    if not skill_probe and "greeting" in cfg:
+        required = ("greeting",)
+    for k in required:
         if not isinstance(cfg.get(k), str) or not cfg[k].strip():
             raise ValueError("Missing " + k)
-    picker = Path(cfg["picker"]).expanduser()
+    picker = picker_path(cfg)
     if not picker.is_absolute() or not picker.is_file():
-        raise ValueError("Invalid private picker")
+        raise ValueError(
+            "Missing bundled picker" if builtin else "Invalid private picker"
+        )
     report = {
         "time": datetime.now(timezone.utc).isoformat(),
         "full": full,
@@ -366,22 +393,31 @@ def run(base, selected, sources, links, full):
                 return
             route = choices[c]
             check(c + ".routing", PASS, str(route))
-            prompt = (
-                "No tools or changes. Include the usual global greeting, project marker, and exact installed skill name for this purpose: "
-                + cfg["purpose"]
-            )
+            if not skill_probe:
+                prompt = (
+                    "No tools or changes. On separate lines, report the project marker, "
+                    "the global AMF policy marker, and the exact filename of the bundled "
+                    "child-routing script named by the installed dispatch instructions."
+                )
+                if "greeting" in cfg:
+                    prompt += " Include the usual global greeting."
+            else:
+                prompt = (
+                    "No tools or changes. Include the usual global greeting, project marker, and exact installed skill name for this purpose: "
+                    + cfg["purpose"]
+                )
             status, text = safe(ask, c, route, cwd, prompt)
-            for key, match in [
-                ("startup", cfg["greeting"] in text and marker in text),
-                (
-                    "skill",
-                    bool(
-                        re.search(
-                            r"(?<![\w-])" + re.escape(cfg["skill"]) + r"(?![\w-])", text
-                        )
-                    ),
-                ),
-            ]:
+            startup = marker in text and cfg.get("greeting", "") in text
+            if not skill_probe:
+                lines = {line.strip().strip("`*") for line in text.splitlines()}
+                startup = startup and POLICY_MARKER in lines
+                probe = ("policy", ROUTING_SCRIPT in lines)
+            else:
+                skill = re.search(
+                    r"(?<![\w-])" + re.escape(cfg["skill"]) + r"(?![\w-])", text
+                )
+                probe = ("skill", bool(skill))
+            for key, match in [("startup", startup), probe]:
                 check(
                     c + "." + key,
                     status if status != PASS else (PASS if match else "fail"),

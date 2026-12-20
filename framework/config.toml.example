@@ -7,7 +7,7 @@ clients = ["claude-code", "codex", "gemini"]
 standards = ""       # L1 replaces the starter template
 extra_rules = ""     # L2 additions, e.g. communication preferences
 # Optional references. Only paths enter the generated instructions.
-routing = ""         # private model, effort and role policy
+routing = ""         # optional local dispatch instructions. See policy/README.md
 procedures = ""      # private task-to-skill index
 # Existing installation? Supply its shared L2 path to audit links in place.
 # This switches to read-only adoption. No managed install until cleared.

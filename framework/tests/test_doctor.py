@@ -1,9 +1,12 @@
 """All tests here run offline."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -111,8 +114,6 @@ class Doctor(unittest.TestCase):
             )
 
     def test_reject_real_project(self):
-        import tempfile
-
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
             self.assertFalse(doctor.disposable(folder))
@@ -132,10 +133,6 @@ class Doctor(unittest.TestCase):
         self.assertEqual(self.receipt()[0], "fail")
 
     def test_changed_rules_invalidate_history(self):
-        import tempfile
-        from contextlib import redirect_stdout
-        from io import StringIO
-
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
             cfg = {"picker": str(folder / "picker.py")}
@@ -148,6 +145,100 @@ class Doctor(unittest.TestCase):
             with redirect_stdout(StringIO()) as out:
                 doctor.history(folder, [source], {})
             self.assertIn("stale", out.getvalue())
+
+    def test_bundled_policy_inputs_invalidate_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            policy = home / "bundle/policy"
+            policy.mkdir(parents=True)
+            base = home / ".config/noosphere-arsenal"
+            base.mkdir(parents=True)
+            (base / "doctor.toml").write_text('clients = ["codex"]\n')
+            with (
+                patch.object(doctor, "POLICY_DIR", policy),
+                patch.object(Path, "home", return_value=home),
+                patch.object(doctor.shutil, "which", return_value=None),
+            ):
+                for path in (
+                    policy / "doctor_picker.py",
+                    policy / "pick.py",
+                    policy / "defaults.json",
+                    base / "policy.json",
+                ):
+                    with self.subTest(path=path):
+                        token = doctor.fingerprint(base, [], {}, {})
+                        (base / "live.json").write_text(
+                            json.dumps({"fingerprint": token})
+                        )
+                        path.write_text("changed")
+                        with redirect_stdout(StringIO()) as out:
+                            doctor.history(base, [], {})
+                        self.assertIn("stale", out.getvalue())
+
+    def test_live_probes_use_bundled_or_custom_configuration(self):
+        for mode, checks, expected in (
+            ("bundled", ("startup", "policy"), 0),
+            ("bad_filename", ("startup", "policy"), 1),
+            ("missing_global_marker", ("startup", "policy"), 1),
+            ("custom_probe", ("startup", "skill"), 0),
+            ("external_picker", ("startup", "skill"), 0),
+        ):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp).resolve()
+                bundle = folder / "policy"
+                bundle.mkdir()
+                picker = bundle / "doctor_picker.py"
+                config = 'clients = ["codex"]\n'
+                if mode in ("custom_probe", "external_picker"):
+                    config += 'greeting = "Hello operator"\nskill = "custom-skill"\npurpose = "routing"\n'
+                if mode == "external_picker":
+                    picker = folder / "external.py"
+                    config += f'picker = "{picker}"\n'
+                picker.touch()
+                settings = folder / "doctor.toml"
+                settings.write_text(config)
+                settings.chmod(0o600)
+
+                def answer(client, route, cwd, prompt):
+                    marker = (cwd / "AGENTS.md").read_text().split()[1]
+                    if "custom-skill" in config:
+                        self.assertIn("routing", prompt)
+                        return doctor.PASS, f"Hello operator {marker} custom-skill"
+                    self.assertNotIn("pick.py", prompt)
+                    self.assertNotIn("AMF-POLICY-V1", prompt)
+                    self.assertNotIn("greeting", prompt)
+                    policy_marker = (
+                        "" if mode == "missing_global_marker" else "AMF-POLICY-V1"
+                    )
+                    script = "custom-pick.py" if mode == "bad_filename" else "pick.py"
+                    return doctor.PASS, f"{marker}\n{policy_marker}\n{script}"
+
+                coord = dict(version="test", host="offline", quota_sources={})
+                with (
+                    patch.object(doctor, "POLICY_DIR", bundle),
+                    patch.object(
+                        doctor, "routes", return_value=(coord, {"codex": self.worker})
+                    ) as routes,
+                    patch.object(doctor, "ask", side_effect=answer),
+                    patch.object(doctor.shutil, "which", return_value=None),
+                    redirect_stdout(StringIO()),
+                ):
+                    self.assertEqual(
+                        doctor.run(folder, ["codex"], {}, [], False), expected
+                    )
+                    self.assertEqual(routes.call_args.args[0], picker)
+                report = json.loads((folder / "live.json").read_text())["checks"]
+                self.assertEqual(
+                    set(report), {"codex.routing", *(f"codex.{c}" for c in checks)}
+                )
+                self.assertEqual(
+                    report["codex.startup"][0],
+                    "fail" if mode == "missing_global_marker" else "pass",
+                )
+                self.assertEqual(
+                    report[f"codex.{checks[1]}"][0],
+                    "fail" if mode == "bad_filename" else "pass",
+                )
 
     def test_no_implicit_approval(self):
         with patch.object(

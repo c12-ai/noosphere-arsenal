@@ -8,6 +8,9 @@ import tempfile
 import tomllib
 
 from tools.budget import advise
+from policy import settings
+import shlex
+import sys
 
 ROOT = Path(__file__).resolve().parent
 BASE = Path.home() / ".config/noosphere-arsenal"
@@ -76,6 +79,14 @@ def render(sources, budget):
         sources.get("standards", core / "STANDARDS.template.md").read_text(),
         (core / "AGENTS.md").read_text(),
     ]
+    command = shlex.join([sys.executable, str(ROOT / "policy/pick.py")])
+    parts.append(
+        f"AMF-POLICY-V1 · Keep the main model chosen by the session initiator. "
+        f"For subagents and subsessions consult {ROOT / 'policy/README.md'} and run "
+        f"{command} TASK --parent MODEL_ID on the execution host. "
+        "For review supply --author FAMILY for every actual writer. Hold if none is eligible. "
+        "A candidate grants no permission. Never widen access or retry an uncertain dispatch."
+    )
     if "extra_rules" in sources:
         parts.append(sources["extra_rules"].read_text())
     for key, event in (("routing", "dispatch"), ("procedures", "task discovery")):
@@ -231,6 +242,11 @@ def main():
                 )
             )
         else:
+            for filename in ("pick.py", "doctor_picker.py", "quota.py", "README.md"):
+                require(
+                    (ROOT / "policy" / filename).is_file(), "Incomplete bundled policy"
+                )
+            settings.load()
             manage(args.action, links, sources, budget)
             if args.action == "doctor" and not (args.live or args.full):
                 from tools.runtime_doctor import history

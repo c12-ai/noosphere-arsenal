@@ -4,3 +4,7 @@ config.*.toml
 .env.*
 __pycache__/
 .ruff_cache/
+
+# Machine-local AMF profiles
+policy.json
+doctor.toml

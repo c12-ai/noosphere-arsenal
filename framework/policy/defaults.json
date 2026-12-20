@@ -1,0 +1,40 @@
+{
+  "version": "1",
+  "host": "local",
+  "models": {
+    "astra": ["codex", "gpt-6.3-astra", "openai", "codex", "both"],
+    "sol": ["codex", "gpt-6.2-sol", "openai", "codex", "both"],
+    "neon": ["antigravity", "gemini-4-neon", "google", "gemini", "both"],
+    "sonnet": ["claude", "sonnet", "anthropic", "claude", "both"]
+  },
+  "doctor_probes": {"codex":"astra","antigravity":"neon"},
+  "provider_effort": [],
+  "family_preference_tasks": [],
+  "require_quota": ["gemini"],
+  "author_families": ["openai","google","anthropic"],
+  "routes": {
+    "plan": ["worker","medium","astra","neon","sonnet"],
+    "architecture": ["worker","high","astra","neon","sonnet"],
+    "recovery": ["worker","medium","astra","neon","sonnet"],
+    "frontend": ["worker","medium","sol","neon","sonnet"],
+    "interaction": ["worker","high","sol","neon","sonnet"],
+    "visual": ["worker","medium","neon","astra","sonnet"],
+    "backend": ["worker","medium","sol","neon","sonnet"],
+    "implementation": ["worker","medium","sol","neon","sonnet"],
+    "tests": ["worker","medium","sol","neon","sonnet"],
+    "complex": ["worker","high","astra","neon","sonnet"],
+    "integration": ["worker","medium","astra","neon","sonnet"],
+    "computer": ["worker","low","astra","neon","sonnet"],
+    "research": ["worker","medium","neon","sol","sonnet"],
+    "facts": ["worker","medium","neon","sol","sonnet"],
+    "writing": ["worker","medium","neon","sonnet","sol"],
+    "mechanical": ["worker","low","sol","neon","sonnet"],
+    "review": ["judge","medium","astra","neon","sonnet"],
+    "critical-review": ["judge","high","astra","neon","sonnet"],
+    "acceptance": ["judge","medium","astra","neon","sonnet"],
+    "evidence-review": ["judge","medium","neon","astra","sonnet"]
+  },
+  "critical_percent": 10,
+  "reserve_percent": 25,
+  "conserve_percent": 50
+}

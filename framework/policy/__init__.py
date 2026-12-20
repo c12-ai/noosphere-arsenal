@@ -1,0 +1,1 @@
+"""AMF child assignment policy."""
