@@ -85,8 +85,11 @@ def probe(cwd, source, target, coordinator, worker):
             AGENTS[source],
             "--model",
             coordinator["model"],
-            "--effort",
-            coordinator["effort"],
+            *(
+                []
+                if coordinator["effort"] == "default"
+                else ["--effort", coordinator["effort"]]
+            ),
             "--prompt",
             prompt,
         )

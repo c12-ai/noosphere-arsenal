@@ -107,7 +107,7 @@ class Doctor(unittest.TestCase):
             return_value=subprocess.CompletedProcess([], 1, '{"candidates":[]}', ""),
         ):
             self.assertFalse(
-                doctor.independent("picker", Path.cwd(), "codex", "gemini", self.worker)
+                doctor.independent("picker", Path.cwd(), "codex", "gemini")
             )
 
     def test_reject_real_project(self):
@@ -158,3 +158,30 @@ class Doctor(unittest.TestCase):
                 "unverified",
             )
             call.assert_called_once()
+
+    @patch.object(doctor, "command")
+    def test_orchestrator(self, command):
+        model = "gemini-pro-orchestrator-neon"
+        settings = {"model": model, "effort": "default"}
+        command.return_value = subprocess.CompletedProcess([], 0, "ok", "")
+        doctor.ask("gemini", settings, Path.cwd(), "probe")
+        self.assertIn(model, command.call_args.args[0])
+        with patch.object(orca, "call", side_effect=ValueError) as call:
+            orca.probe(Path.cwd(), "gemini", "codex", settings, self.worker)
+            self.assertNotIn("--effort", call.call_args.args)
+        item = dict(
+            model="gemini-4-neon", effort="medium", family="google", agent="antigravity"
+        )
+        command.return_value.stdout = json.dumps(
+            dict(decision="check", candidates=[dict(item, family="other"), item])
+        )
+        self.assertEqual(
+            doctor.independent("picker", Path.cwd(), "codex", "gemini"),
+            dict(model="gemini-4-neon", effort="medium"),
+        )
+        self.assertNotIn("--pin", command.call_args.args[0])
+        item["model"] = model
+        command.return_value.stdout = json.dumps(
+            dict(decision="check", candidates=[item])
+        )
+        self.assertIsNone(doctor.independent("picker", Path.cwd(), "codex", "gemini"))

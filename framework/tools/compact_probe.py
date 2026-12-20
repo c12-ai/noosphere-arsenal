@@ -40,7 +40,13 @@ class ProbeStopped(Exception):
 
 def _command(client, binary, model, effort):
     if client == "gemini":
-        return (binary, "--model", f"{model}-{effort}", "--mode", "plan")
+        return (
+            binary,
+            "--model",
+            model if effort == "default" else f"{model}-{effort}",
+            "--mode",
+            "plan",
+        )
     return (
         binary,
         "-m",
@@ -163,7 +169,13 @@ def _exercise(run, client):
 def probe(client: str, model: str, effort: str, cwd: Path) -> tuple[str, str]:
     """Run the check in a caller-provided disposable workspace."""
 
-    if client not in CLIENTS or model != CLIENTS[client][1] or effort not in EFFORTS:
+    if (client, model, effort) != (
+        "gemini",
+        "gemini-pro-orchestrator-neon",
+        "default",
+    ) and (
+        client not in CLIENTS or model != CLIENTS[client][1] or effort not in EFFORTS
+    ):
         return "unverified", "Unsupported client, model, or effort for this probe"
     if not cwd.is_dir():
         return "unverified", "The disposable probe directory is unavailable"
