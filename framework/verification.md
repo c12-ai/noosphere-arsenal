@@ -29,3 +29,7 @@ A hard interruption can leave dangling links. See the [recovery steps](README.md
 These checks establish filesystem behavior. They do not measure context savings,
 prove runtime loading in a client, or test automatic compression. Before adoption
 check the selected clients in fresh sessions. No migration is required for skill users.
+
+## Paired session tests
+
+See [the six runtime acceptance tests](tests/runtime-acceptance.md) for the private evidence format and separate test command.
