@@ -49,7 +49,7 @@ def ask(client, settings, cwd, prompt):
             "--mode",
             "plan",
             "--model",
-            model + "-" + effort,
+            model if effort == "default" else model + "-" + effort,
             "--print-timeout",
             "90s",
             "-p",
@@ -83,9 +83,15 @@ def routes(picker, clients, cwd):
             raise ValueError("author allowed")
         for item in coord["candidates"]:
             if item["family"] == author and item["agent"] == orca_probe.AGENTS[name]:
-                if not re.fullmatch(r"[a-zA-Z0-9._-]+", item["model"]) or item[
-                    "effort"
-                ] not in ("low", "medium", "high"):
+                if (
+                    not re.fullmatch(r"[a-zA-Z0-9._-]+", item["model"])
+                    or item["effort"] not in ("low", "medium", "high")
+                    and not (
+                        name == "gemini"
+                        and item["model"] == "gemini-pro-orchestrator-neon"
+                        and item["effort"] == "default"
+                    )
+                ):
                     raise ValueError("invalid route")
                 choices[name] = {k: item[k] for k in ("model", "effort")}
                 break
@@ -96,26 +102,33 @@ def routes(picker, clients, cwd):
     return coord, choices
 
 
-def independent(picker, cwd, source, target, choice):
+def independent(picker, cwd, source, target):
+    # A coordinator may not be eligible to judge another provider's work.
     r = command(
-        [
-            sys.executable,
-            str(picker),
-            "review",
-            "--author",
-            FAMILIES[source],
-            "--pin",
-            choice["model"],
-        ],
-        cwd,
-        45,
+        [sys.executable, str(picker), "review", "--author", FAMILIES[source]], cwd, 45
     )
-    return r.returncode == 0 and any(
-        c["family"] == FAMILIES[target]
-        and c["agent"] == orca_probe.AGENTS[target]
-        and all(c[k] == v for k, v in choice.items())
-        for c in json.loads(r.stdout)["candidates"]
+    if r.returncode or source == target:
+        return None
+    result = json.loads(r.stdout)
+    if result["decision"] != "check" or not result["candidates"]:
+        return None
+    item = next(
+        (
+            c
+            for c in result["candidates"]
+            if c["family"] == FAMILIES[target]
+            and c["agent"] == orca_probe.AGENTS[target]
+        ),
+        None,
     )
+    if (
+        item is None
+        or item["model"] == "gemini-pro-orchestrator-neon"
+        or not re.fullmatch(r"[a-zA-Z0-9._-]+", item["model"])
+        or item["effort"] not in ("low", "medium", "high")
+    ):
+        return None
+    return {k: item[k] for k in ("model", "effort")}
 
 
 def correct_handoff(answer, token):
@@ -393,7 +406,7 @@ def run(base, selected, sources, links, full):
                     if (
                         valid
                         and disposable(workspace)
-                        and independent(picker, cwd, c, target, choices[target])
+                        and (reviewer := independent(picker, cwd, c, target))
                     ):
                         check(
                             c + ".dispatch",
@@ -403,7 +416,7 @@ def run(base, selected, sources, links, full):
                                 c,
                                 target,
                                 choices[c],
-                                choices[target],
+                                reviewer,
                             ),
                         )
                     else:

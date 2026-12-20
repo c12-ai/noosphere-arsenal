@@ -173,4 +173,7 @@ mismatched revision. It passes the recovered state to a fresh client on the
 same machine. Manual compaction verifies recall, not available context space.
 Orca checks a synthetic arithmetic task only. It does not grant authority to
 publish, modify services or exceed a parent task's scope. Native compaction
-currently recognizes Astra 6.3 and Neon 4 terminal layouts.
+accepts Astra 6.3, Neon 4 and Orchestrator (Neon) as probe targets. Unknown terminal layouts return unverified.
+For Orchestrator (Neon), the picker returns `default` effort. The client uses
+the exact model ID without an effort override. The full check selects its
+reviewer from the review route separately from the coordinator.
