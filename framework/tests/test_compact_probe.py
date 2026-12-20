@@ -35,11 +35,11 @@ class Terminal:
         if args == ("send-keys", "Enter"):
             self.submissions.append(self.editor)
             if len(self.submissions) == 1:
-                self.output = "Hi Drake\nREADY-aaaabbbb"
+                self.output = "Hello operator\nREADY-aaaabbbb"
             elif self.editor == "/compact" and self.completion:
                 self.output = self.compaction_marker
             elif len(self.submissions) == 3 and self.recall:
-                self.output += "\nHi Drake\naaaabbbb NO-RETRY-cccc"
+                self.output += "\nHello operator\naaaabbbb NO-RETRY-cccc"
             self.editor = ""
         return ""
 
