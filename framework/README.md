@@ -122,3 +122,55 @@ against the live sources before acting. Mutable labels and stale copies can matc
 when the underlying sources changed; use immutable revisions and refresh independently.
 The worktree field compares path strings only; check the actual branch, commit and
 dirty state separately. Keep the files private and exclude secrets.
+
+## Optional runtime doctor
+
+Plain `python3 framework/manage.py doctor` still checks the profile offline.
+If earlier reports exist, it also compares the client executables, paths,
+instructions, policy and doctor code with the recorded fingerprint. Historical
+checks never count as a fresh pass. A matching fingerprint cannot prove current
+quota or remote service health.
+
+For opt-in checks, create a private `~/.config/noosphere-arsenal/doctor.toml`
+(mode 0600). Use only trusted local inputs. Never commit it. Example:
+
+```toml
+clients = ["codex", "gemini"]
+greeting = "Hello operator"
+skill = "agent-policy"
+purpose = "choosing roles, models and effort for dispatch"
+picker = "~/.agents/skills/agent-policy/scripts/pick.py"
+workspace = "/absolute/path/to/disposable-orca-project"
+```
+
+1. Set the expected greeting to your existing global greeting. Choose a skill
+   description that does not contain its name. Select clients already enabled
+   in your main profile. The runtime adapter supports Codex and Antigravity
+   CLI. It requires a local picker supporting coordinate, review, --author
+   and --pin with JSON candidates, version, host and quota_sources. The
+   picker runs Python as the current user. The framework does not install it.
+2. Run `python3 framework/manage.py doctor --live` to spend a model call per
+   eligible client. Each fresh session must return a random project marker,
+   the expected greeting and a skill name. This measures discovery only.
+   Quota status is separate from eligibility. Unknown or partial quota cannot
+   establish remaining capacity.
+3. For `python3 framework/manage.py doctor --full`, use an isolated registered
+   local Orca workspace that you own. Use mode 0700, an empty .amf-doctor marker and at most a trusted AGENTS.md.
+   Do not point this at a working project. Both agents must have permission
+   to read that fixture. The command also attempts two local supervised
+   dispatches with automatic coordinator wake, up to four handoff calls,
+   and two interactive tmux compaction checks. Each may use multiple turns.
+   The tests leave Orca and client conversation history. No test approves
+   a prompt. Reconcile any unknown launch in Orca before repeating the run.
+4. Check the private live.json or full.json beside doctor.toml. A pass requires
+   all requested checks to pass. Approval means the client asked for access.
+   Fail indicates incorrect output or a client error. Unverified means the
+   run could not establish the outcome. All three return nonzero. Review
+   permission history separately if a person could have intervened.
+
+The handoff test saves and verifies a synthetic checkpoint and rejects a
+mismatched revision. It passes the recovered state to a fresh client on the
+same machine. Manual compaction verifies recall, not available context space.
+Orca checks a synthetic arithmetic task only. It does not grant authority to
+publish, modify services or exceed a parent task's scope. Native compaction
+currently recognizes Astra 6.3 and Neon 4 terminal layouts.

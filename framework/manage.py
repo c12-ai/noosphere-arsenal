@@ -187,7 +187,18 @@ def main():
     )
     for name in ("limit", "used", "growth"):
         parser.add_argument("--" + name, type=int)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--live", action="store_true", help="Run fresh local client probes"
+    )
+    modes.add_argument(
+        "--full",
+        action="store_true",
+        help="Also dispatch Orca workers, compact and transfer checkpoints",
+    )
     args = parser.parse_args()
+    if (args.live or args.full) and args.action != "doctor":
+        parser.error("Runtime checks require doctor")
     os.umask(0o077)
     try:
         if args.action == "init":
@@ -221,6 +232,19 @@ def main():
             )
         else:
             manage(args.action, links, sources, budget)
+            if args.action == "doctor" and not (args.live or args.full):
+                from tools.runtime_doctor import history
+
+                history(BASE, links, sources)
+            if args.live or args.full:
+                from tools.runtime_doctor import run
+
+                selected = [
+                    name
+                    for name, path in CLIENTS.items()
+                    if Path.home() / path in links
+                ]
+                raise SystemExit(run(BASE, selected, sources, links, args.full))
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(
             str(exc)
