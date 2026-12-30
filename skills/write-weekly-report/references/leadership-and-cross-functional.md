@@ -16,7 +16,7 @@ Do not make the reader infer these answers from a task diary.
 
 ## Layer the update
 
-Start with a one-to-three-sentence summary containing the overall health, the most important delta, and any explicit ask. Then provide a small number of objective-level sections. Link detailed tickets, designs, dashboards, and decision records instead of copying them into the report.
+For a standalone report, open with the overall health, the most important change and any explicit ask. In a short author section of a shared report, lead directly with the first outcome. Link detailed tickets, designs, dashboards and decision records instead of copying them into the report.
 
 For each major work object, select only the fields that carry signal:
 
@@ -53,7 +53,7 @@ For a missed milestone, name the affected commitment and remaining acceptance co
 - If the outcome is not measurable yet, report the concrete delivery result and the evidence that supports it. Do not invent a benefit.
 - Use only a few metrics that are connected to the objective and understandable in context. Show actual versus plan, target, or the same system's prior baseline when that comparison is meaningful.
 - For engineering delivery, balance throughput with stability or quality. Do not optimize or judge a team on a single metric, and do not compare unlike services or teams without context.
-- For reliability work, connect technical indicators to user experience or business objectives and explain the trade-off being managed.
+- For reliability work, name the operation users cannot complete and the next result they need. Keep individual faults, recovery steps and test assertions in the engineering record unless they change the delivery decision. When several use cases justify a shared capability, name the representative ones together and state which problem comes first.
 - For an automation trial, pair throughput with quality and cost. State what the evidence supports, what limits broader use, and what comparison will guide the next decision. Keep completed tasks separate from accepted workflows. Index size alone cannot establish savings in tokens, time or human effort.
 
 ## Express cross-functional work as a contract
@@ -72,7 +72,7 @@ Mention routine collaboration only when it changed the outcome, resolved uncerta
 
 - Do not use task counts or percent complete when important unknown work can still emerge.
 - Report what moved from unknown to understood and from understood to delivered.
-- Call out a workstream that has not moved, even if many unrelated tasks closed.
+- Call out a stalled commitment when it affects delivery or requires a decision. Omit routine coordination and inactive headings with no material change.
 - Split a major work object only when its parts have genuinely different health, ownership, or milestones.
 
 ## Source basis

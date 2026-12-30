@@ -43,6 +43,8 @@ Treat audience, reporting period, sources, language, destination, and formatting
 
 ### 3. Select at the right level
 
+Select before sorting. Priority determines the order of qualifying work, not a checklist of mandatory sections. In a personal report, include what the author led, decided, delivered or materially helped achieve. Use teammates' independent updates to verify context, not to fill the author's section. Retain a stalled commitment when its impact or a decision needs attention.
+
 Give a standalone section only to a major work object, outcome, decision, material risk, or next-step priority.
 
 Fold small implementation items into a larger object when they:
@@ -60,8 +62,8 @@ Keep details that explain real scope. Remove repeated status, incidental process
 - When H4/H5 is requested, use H4 for major time sections such as progress and plan, and H5 for major work objects. Put concrete work in bullets below the H5.
 - If no structure exists, default to two sections: progress and next period. Use a small number of objective-level subsections under each.
 - Keep distinct actions as separate bullets only when they deserve separate attention within the same work object.
-- Put collaborators and source links beside the work they support.
-- In report tables, split independent progress statements into numbered items inside the cell. Keep each item concise. Place relevant task and document links in that row's progress cell, with descriptive labels, so readers can trace the work directly. For a requirement-driven delivery, include both the discussion/requirements document and the author's collaboration task when available; a code PR alone does not replace them.
+- Name collaborators and attach evidence to the specific claim, even inside a numbered list. For an agreement, prefer the decision record over a draft specification. For delivery or investigation, look for the author’s retrospective or comparison shared with stakeholders. State the finding and its consequence; leave test cases and implementation details in the source. A difference alone does not establish a cause.
+- In report tables, split independent progress statements into numbered items inside the cell. Keep each item concise. Label task and document links by what they establish. For a requirement-driven delivery, include both the discussion/requirements document and the author's collaboration task when available and relevant to the reported outcome; a code PR alone does not replace them.
 
 ### 5. Write for the actual audience
 
@@ -79,7 +81,7 @@ Keep details that explain real scope. Remove repeated status, incidental process
 
 ### 6. Publish safely
 
-- When review-before-publication is requested, show the draft in chat and wait for approval. Publish the approved draft without asking again. If fresh evidence changes a material claim, show the revision and get approval for that claim before publishing.
+- When review-before-publication is requested, show the draft in chat and wait for approval. Publish the exact approved version and its links without asking again, even if an earlier local draft differs. If fresh evidence changes a material claim, show the revision and get approval for that claim before publishing.
 - Re-read the latest target section immediately before editing because collaborative documents can change concurrently.
 - Edit only the requested week and author section. Preserve other authors, resources, links, and formatting.
 - Prefer precise section or block edits over whole-document replacement.
